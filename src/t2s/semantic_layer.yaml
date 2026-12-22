@@ -1,0 +1,63 @@
+# Semantic layer: business meaning of tables, columns and metrics.
+# The agents only see what is described here, so this file is the single
+# place to teach them company vocabulary.
+
+domain: >
+  Monthly new-car sales of the fictional brand Velora across 8 export markets.
+  All data is synthetic. Data covers 2024-01 to 2026-11; "last month" means 2026-11
+  and "this year" or "so far" means 2026-01 to 2026-11.
+
+tables:
+  markets:
+    description: One row per export market (country).
+    columns:
+      market_id: Primary key.
+      market_name: "Country name, e.g. 'Mexico', 'India', 'United Arab Emirates'."
+      region: "One of 'Latin America', 'Asia Pacific', 'Middle East & Africa', 'North America'."
+      currency: Local currency code (informational only; all money columns are in EUR).
+  models:
+    description: One row per car model.
+    columns:
+      model_id: Primary key.
+      model_name: "Model name, e.g. 'Velora X5', 'Velora GT e'."
+      segment: "One of 'Compact', 'Sedan', 'SUV', 'Sports', 'Luxury'."
+      body_type: "One of 'Hatchback', 'Sedan', 'SUV', 'Coupe'."
+      powertrain: "One of 'ICE' (combustion), 'PHEV' (plug-in hybrid), 'BEV' (battery-electric)."
+      base_price_eur: List price in EUR before market adjustments and discounts.
+  dealers:
+    description: One row per dealer; each dealer belongs to one market.
+    columns:
+      dealer_id: Primary key.
+      dealer_name: "Dealer name, e.g. 'Velora Tokyo'."
+      market_id: Foreign key to markets.market_id.
+      city: City of the dealer.
+  sales:
+    description: Units sold and revenue per month, dealer and model. Months without sales have no row.
+    columns:
+      sale_month: "First day of the month as text 'YYYY-MM-01'. Filter years with strftime('%Y', sale_month)."
+      dealer_id: Foreign key to dealers.dealer_id (join dealers to get the market).
+      model_id: Foreign key to models.model_id.
+      units: Number of vehicles sold.
+      revenue_eur: Net revenue in EUR after discounts.
+  targets:
+    description: Full-year unit targets per year, market and model.
+    columns:
+      year: Calendar year as integer, e.g. 2025.
+      market_id: Foreign key to markets.market_id.
+      model_id: Foreign key to models.model_id.
+      target_units: Planned units for the full year.
+
+metrics:
+  units sold: SUM(sales.units)
+  revenue: SUM(sales.revenue_eur), in EUR
+  average transaction price: SUM(sales.revenue_eur) / SUM(sales.units)
+  target attainment: >
+    SUM(sales.units) / SUM(targets.target_units) for the same year, market and model scope.
+    Aggregate sales and targets separately before dividing to avoid double counting.
+  BEV share: units of models with powertrain 'BEV' divided by all units in the same scope
+  year-over-year growth: (value this year - value last year) / value last year
+
+not_in_data:
+  - costs, margins or profit
+  - customer data, satisfaction or leads
+  - inventory, orders or deliveries

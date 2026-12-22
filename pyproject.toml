@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text2sql-agents"
+version = "0.1.0"
+description = "Governed multi-agent Text2SQL with deterministic guardrails, traceability and evaluation (DSPy + sqlglot)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Andreas Reh" }]
+dependencies = [
+  "dspy>=3.5,<4",
+  "sqlglot>=25.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+t2s = "t2s.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+t2s = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
